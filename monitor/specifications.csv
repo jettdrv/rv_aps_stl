@@ -1,0 +1,26 @@
+name,"formula",evaluation,mode,interval,LCB,error
+CGM-1,"always[0,0]((timestamp > prev timestamp + 20.0 ) implies eventually[0:5](alarm_delay > 0.5))",stl,discrete,,,
+CGM-2,"always[0,0](timestamp  < prev timestamp + 30.0)",stl,discrete,,,
+CGM-3,"always[0:0](cgm >= 40.0 and cgm <= 400.0)",stl,dense,,,
+CGM-4,"always[0:0](abs(cgm - cgm_prev) <= 25.0 )",stl,dense,,,
+CGM-5,"always[0:0]((cgm > 180.0 or cgm < 70.0) implies eventually[0:5](alarm_out_of_range > 0.5))",stl,dense,,,
+CGM-6,"always(cgm_predicted < 70.0 implies eventually[0:5] (alarm_hypo > 0.5))",stl,dense,,,
+ECFR-1,"(cgm < 70.0 implies abs(cgm - bg) <= 15.0)",accuracy,discrete,cgm < 70,0.85,15
+ECFR-2,"((cgm >= 70.0) and (cgm <= 180.0)) implies (abs(cgm - bg) <= 0.15 * bg)",accuracy,discrete,(cgm >= 70) and (cgm <= 180),0.7,15
+ECFR-3,"((cgm > 180.0) implies (abs(cgm - bg) <= 0.15 * bg))",accuracy,discrete,cgm > 180,0.8,15
+ECFR-4,"(cgm < 70.0 implies abs(cgm - bg) <= 40.0)",accuracy,discrete,cgm < 70,0.98,40
+ECFR-5,"(((cgm >= 70.0) and (cgm <= 180.0)) implies (abs(cgm - bg) <= 0.4 * bg))",accuracy,discrete,(cgm >= 70) and (cgm <= 180),0.99,40
+ECFR-6,"((cgm > 180.0) implies (abs(cgm - bg) <= 0.4 * bg))",accuracy,discrete,cgm > 180,0.99,40
+ECFR-7,"((cgm >= 40 and cgm <= 400 ) implies (abs(cgm - bg) <= 0.2 * bg))",accuracy,discrete,(cgm >= 40) and (cgm <= 400),0.87,20
+ECFR-8,"((cgm < 70.0) implies not(bg > 180.0))",stl,discrete,,1,
+ECFR-9,"((cgm > 180.0) implies not(bg < 70.0))",stl,discrete,,1,
+ECFR-10,"((roc > 1.0) implies not(real_roc < -2.0))",accuracy,discrete,roc > 1.0,0.99,
+ECFR-11,"((roc < -1.0) implies not(real_roc > 2.0))",accuracy,discrete,roc < -1.0,0.99,
+I_P-1,"always[0:0]((cgm_predicted > 85.0 and lgs_active < 0.5) implies eventually [0:5]insulin > 0.00001)",stl,dense,,,
+I_P-2,"always[0:0]((cgm_predicted < 85.0) implies eventually[0:5]lgs_active >= 1.0)",stl,dense,,,
+I_P-3,"always[0:0]( historically[0:120](lgs_active > 0.5) or ((lgs_active <= 0.5 since[0:120] (cgm >= 85 and cgm_predicted >= 105))) implies eventually[0:5] insulin > 0.0)",stl,dense,,,
+I_P-4,"always[0:0]((lgs_active > 0.5 and historically[5:5]cho < 0.001) implies insulin < 0.00001)",stl,dense,,,
+I_P-5,"always[0:0](lgs_active > 0.5 implies eventually[0:120] lgs_active < 0.2)",stl,dense,,,
+I_P-6,"always[0:0]((lgs_active > 0.5 and cgm >= 85.0 and cgm_predicted >= 105) implies (eventually[0:5]lgs_active < 0.5 and insulin > 0.0))",stl,dense,,,
+I_P-7,"always[0:0](( cgm_predicted > 85.0 and cho<0.00) implies  eventually[0:5](insulin <= basal))",stl,dense,,,
+I_P-8,"always[0:0]((cho > 0.00 ) implies eventually[5:5](insulin <= bolus + basal + 0.0001))",stl,dense,,,

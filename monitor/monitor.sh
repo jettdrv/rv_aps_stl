@@ -1,0 +1,37 @@
+
+#!/bin/bash
+
+python monitor.py ../experiments/generated_traces/traces_adults/adult#001.json --target=154 --bodyweight=102.32 --cr=10 --cf=8.77310657487 --tdi=50.416652 --u2ss=1.2386244136  --output=../experiments/results/adults_results/adult#001_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#002.json --target=154  --output=../experiments/results/adults_results/adult#002_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#003.json --target=154 --bodyweight=81.631 --cr=9 --cf=17.9345522688 --tdi=56.4297186222 --u2ss=1.74604298612 --output=../experiments/results/adults_results/adult#003_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#004.json --target=154 --bodyweight=63.0 --cr=16 --cf=42.6533755134 --tdi=33.8079423727 --u2ss=1.40925544793 --output=../experiments/results/adults_results/adult#004_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#005.json --target=154 --bodyweight=94.074 --cr=5 --cf=8.23126750783 --tdi=68.315922352 --u2ss=1.25415109169  --output=../experiments/results/adults_results/adult#005_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#006.json --target=154 --bodyweight=66.097 --cr=10 --cf=18.21328135 --tdi=61.38880928 --u2ss=2.60909529933 --output=../experiments/results/adults_results/adult#006_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#007.json --target=154 --bodyweight=91.229 --cr=22 --cf=26.1530845971 --tdi=42.0066074109 --u2ss=1.50334589878 --output=../experiments/results/adults_results/adult#007_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#008.json --target=154 --bodyweight=102.79 --cr=13 --cf=12.2505850562 --tdi=42.7787865846 --u2ss=1.11044245549 --output=../experiments/results/adults_results/adult#008_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#009.json --target=154 --bodyweight=74.604 --cr=5 --cf=7.64317583896 --tdi=67.211482912 --u2ss=1.51977345451 --output=../experiments/results/adults_results/adult#009_results
+python monitor.py ../experiments/generated_traces/traces_adults/adult#010.json --target=154 --bodyweight=73.859 --cr=5 --cf=10.69260456 --tdi=64.448546656 --u2ss=1.37923535927 --output=../experiments/results/adults_results/adult#010_results
+
+
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#001.json --target=130 --bodyweight=68.706 --cr=12 --cf=15.0360283441 --tdi=36.7339146827 --u2ss=1.21697571391 --output=../experiments/results/adolescents_results/adolescent#001_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#002.json --target=130 --bodyweight=51.046 --cr=5 --cf=13.1750891807 --tdi=62.031042736 --u2ss=1.79829979626 --output=../experiments/results/adolescents_results/adolescent#002_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#003.json --target=130 --bodyweight=44.791 --cr=23 --cf=33.5259913553 --tdi=24.2427803659 --u2ss=1.4462660088 --output=../experiments/results/adolescents_results/adolescent#003_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#004.json --target=130 --bodyweight=49.564 --cr=14 --cf=21.8224838663 --tdi=35.2528665417 --u2ss=1.76263284642 --output=../experiments/results/adolescents_results/adolescent#004_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#005.json --target=130 --bodyweight=47.074 --cr=12 --cf=20.9084301999 --tdi=34.0047207467 --u2ss=1.5346452819 --output=../experiments/results/adolescents_results/adolescent#005_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#006.json --target=130 --bodyweight=45.408 --cr=7 --cf=17.6966328214 --tdi=49.5812925714 --u2ss=1.92787834743 --output=../experiments/results/adolescents_results/adolescent#006_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#007.json --target=130 --bodyweight=37.898 --cr=8 --cf=12.4931832305 --tdi=43.638064 --u2ss=2.04914771228 --output=../experiments/results/adolescents_results/adolescent#007_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#008.json --target=130 --bodyweight=41.218 --cr=4 --cf=11.9355179763 --tdi=63.3866974592 --u2ss=1.35324144985 --output=../experiments/results/adolescents_results/adolescent#008_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#009.json --target=130 --bodyweight=43.885 --cr=21 --cf=20.013934775 --tdi=24.0781667718 --u2ss=1.38186522046 --output=../experiments/results/adolescents_results/adolescent#009_results
+python monitor.py ../experiments/generated_traces/traces_adolescents/adolescent#010.json --target=130 --bodyweight=47.378 --cr=14 --cf=31.8684843717 --tdi=33.1735076937 --u2ss=1.66109036262 --output=../experiments/results/adolescents_results/adolescent#010_results
+
+
+python monitor.py ../experiments/generated_traces/traces_children/child#001.json --target=120 --bodyweight=34.55648182 --cr=25 --cf=42.7177301243 --tdi=17.4729287744 --u2ss=1.14220356012 --output=../experiments/results/children_results/child#001_results
+python monitor.py ../experiments/generated_traces/traces_children/child#002.json --target=120 --bodyweight=28.53257352 --cr=23 --cf=36.9153947641 --tdi=18.1778368801 --u2ss=1.38470169593 --output=../experiments/results/children_results/child#002_results
+python monitor.py ../experiments/generated_traces/traces_children/child#003.json --target=120 --bodyweight=41.23304017 --cr=22 --cf=31.0525488428 --tdi=16.0218757795 --u2ss=0.70038560703 --output=../experiments/results/children_results/child#003_results
+python monitor.py ../experiments/generated_traces/traces_children/child#004.json --target=120 --bodyweight=35.5165043 --cr=25 --cf=40.7235040865 --tdi=19.8151389176 --u2ss=1.38610897835 --output=../experiments/results/children_results/child#004_results
+python monitor.py ../experiments/generated_traces/traces_children/child#005.json --target=120 --bodyweight=37.78855797 --cr=7 --cf=33.6312561084 --tdi=40.9345323552 --u2ss=1.36318862639 --output=../experiments/results/children_results/child#005_results
+python monitor.py ../experiments/generated_traces/traces_children/child#006.json --target=120 --bodyweight=41.00214896 --cr=19 --cf=39.9807063565 --tdi=20.2240173973 --u2ss=0.985487128297 --output=../experiments/results/children_results/child#006_results
+python monitor.py ../experiments/generated_traces/traces_children/child#007.json --target=120 --bodyweight=45.5397665 --cr=8 --cf=24.9969862972 --tdi=36.2128538724 --u2ss=1.02592147609 --output=../experiments/results/children_results/child#007_results
+python monitor.py ../experiments/generated_traces/traces_children/child#008.json --target=120 --bodyweight=23.73405728 --cr=15 --cf=30.8823307429 --tdi=21.4944284585 --u2ss=1.43273282863 --output=../experiments/results/children_results/child#008_results
+python monitor.py ../experiments/generated_traces/traces_children/child#009.json --target=120 --bodyweight=35.53392558 --cr=25 --cf=35.3170388027 --tdi=17.3942110251 --u2ss=1.10155422738 --output=../experiments/results/children_results/child#009_results
+python monitor.py ../experiments/generated_traces/traces_children/child#010.json --target=120 --bodyweight=35.21305847 --cr=18 --cf=29.222745246 --tdi=20.6516964887 --u2ss=1.12891185261 --output=../experiments/results/children_results/child#010_results
