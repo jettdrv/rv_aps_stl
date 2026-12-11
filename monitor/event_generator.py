@@ -7,7 +7,7 @@ from datetime import datetime
 
 
 class Event:
-    def __init__(self, timestamp, time_min, bg, cgm, cho, lgs, insulin, roc, cgm_predicted):
+    def __init__(self, timestamp, time_min, bg, cgm, lgs, cho, insulin, roc, cgm_predicted):
         self.timestamp = timestamp
         self.time_min = time_min
         self.bg =bg
@@ -24,6 +24,7 @@ class Event:
         self.alarm_hypo=None
         self.alarm_out_of_range=None
         self.real_roc= None
+
         
     def set_alarm_delay(self, prev_event):
         self.alarm_delay= self.time_min - prev_event.time_min >20
@@ -76,8 +77,9 @@ class ExecutionTrace:
         self.events = []
         self.low = low
         self.high=high
+        self._lgs_timer=0
         self._bg_history = []
-
+        self._prev_lgs_active = False
 
 
     def add_event(self, event, low, high, sample_time):
@@ -124,23 +126,21 @@ def main():
                 start_time = t
             time_min = (t - start_time).total_seconds() / 60
 
+            lgs=False
 
-            lgs_read=False
-            
             if row["lgs"] == 'True':
-                lgs_read= True
+                lgs= True
             else:
-                lgs_read= False
-
+                lgs= False
             event=Event(
                 timestamp=t,
                 time_min=time_min,
                 bg = float(row["BG"]),
                 cgm=float(row["CGM"]),
                 cho=float(row["CHO"]),
-                lgs= lgs_read,
                 insulin=float(row["insulin"]),
                 roc=float(row["roc"]),
+                lgs= lgs,
                 cgm_predicted=float(row["cgm_predicted"])
             )
 
