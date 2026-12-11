@@ -1,3 +1,14 @@
 __pycache__/
 /.vscode/
 .gitignore
+*.aux
+*.log
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.run.xml
+*.synctex.gz
+

@@ -1,0 +1,199 @@
+\documentclass[oneseide, 12pt]{report}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[margin=2cm]{geometry}
+\usepackage{emptypage}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[a-1b]{pdfx}
+\usepackage{mathrsfs}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{nameref}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{color}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{rotating}
+\usepackage[most]{tcolorbox}
+\usepackage
+[backend=biber,
+style=numeric,
+sorting=none]
+{biblatex}
+
+
+\renewcommand{\chaptermark}[1]{ \markboth{#1}{} }
+\renewcommand{\sectionmark}[1]{ \markright{#1}{} }
+
+\usepackage[flushleft]{threeparttable}
+
+\addbibresource{refs.bib}
+%\renewcommand{\bibfont}{\footnotesize}
+
+\usepackage{xurl}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black,
+}
+
+
+
+
+
+
+
+\newtcolorbox{specifications}[1]{
+  enhanced,
+  boxrule=0pt,
+  frame hidden,
+  borderline west={3pt}{0pt}{darkgray}, 
+  colback=gray!5!white, 
+  coltitle=black, 
+  fonttitle=\bfseries,
+  sharp corners, 
+  title=#1,
+  attach title to upper,    
+  after title={:\ }, 
+  breakable  
+}
+
+\newenvironment{speclist}[1]{%
+    \begin{enumerate}[
+        label=\textbf{#1-\arabic*:},
+        leftmargin=*,
+        itemsep=2pt,
+        topsep=4pt
+    ]%
+}{%
+    \end{enumerate}
+}
+
+
+
+
+
+\definecolor{brandblue}{rgb}{0.34, 0.7, 1}
+\newtcolorbox{mainbox}[1]{
+  colframe=brandblue, 
+  base={#1}
+}
+
+\newtcolorbox{subbox}[1]{
+  colframe=black!30!white,
+  base={#1}
+}
+
+
+
+
+%---------------------------fine preambolo----------------
+
+
+
+\begin{document}
+
+
+\section*{STL Specifications}
+
+
+\subsubsection{CGM specifications}
+\begin{specifications}{CGM sensor}
+    \begin{speclist}{CGM}
+        \item Given the time interval $T$, the CGM sensor shall provide a measurement periodically every $T$ minutes. However, CGM sensors are subject to delays for various reasons, such as synchronization and limited memory of the sensor. Generally, a 10- to 15-minute delay is acceptable, and it does not indicate system failure \cite{cgm_delay}. Conversely, if the delay is more than 20 minutes, the sensor must alert the patient in the next 5 minutes, as the predictions for future events are not accurate.\\
+            $$\square(\mathsf{timestamp} - \mathsf{prev \text{ }timestamp} > 20.0 \implies \Diamond_{[0,5]}(\mathsf{alarm\_delay}))$$
+        \item If the signal is absent for more than 30 minutes, the sensor has failed. Although recent studies show that it is possible for the sensor to resume the activity after 30 minutes \cite{VETTORETTI2023107700}, a time gap this big can have dangerous repercussions on the patient's health in a closed-loop setting, so there shall be no time gaps greater than $ 30$ minutes.
+        $$\square(\mathsf{timestamp - prev\text{ } timestamp} \leq 30.0)$$
+        \item Sensor accuracy is guaranteed only in the interval $[40-400]$~mg/dL \cite{FDA_dexcom} due to the electrochemical properties of the filament electrode. Outside this range, the measurements are no longer reliable. Therefore, if glucose measurement is less than 40~mg/dL, the sensor displays "\textit{lo}" and if glucose is more than 400~mg/dL, the sensor displays "\textit{hi}" \cite{FDA_dexcom}. However, this does not signify that it is physiologically impossible for glucose to assume these values; but considering the entire APS, to avoid predictions based on inconclusive measurements, the sensor shall always return values in the range $40-400$~mg/dL.
+        $$\square (\mathsf{cgm} \geq 40.0 \wedge \mathsf{cgm} \leq 400.0)$$
+        \item There are no established physiological upper limits to indicate the maximum glucose variability between two consecutive time instants. However, based on statistical data from conducted studies, a plausibility threshold can be estimated, since the normal RoC in healthy individuals is around $\pm2$~mg/dL/min \cite{richardson2026normal}. In T1D patients, the RoC can reach $\pm3$~mg/dL/min in rapid-changing situations, such as meal intake, exercise, or insulin-induced hypoglycemia. In particular, Christensen \textit{et al.} propose a metric for describing rapid glycemic variation over a time interval of 15 minutes \cite{glucose_var}. Specifically, $95.2 \%$ of recorded RoC fall within $\pm2$~mg/dL/min, and considering that most commercial CGMs can indicate a RoC of $\pm3$~mg/dL/min, we can set a safety tolerance level of $\pm5$~mg/dL/min. A RoC greater than $5$ mg/dL/min is highly unlikely and typically indicates a sensor error. Consequently, a variation exceeding $ 5 \times \Delta t$~mg/dL (where $\Delta t$ is the sample time) between consecutive samples is physiologically improbable.
+        $$\square \left( \left| \mathsf{ cgm } - \mathsf{prev} \; \mathsf{ cgm }  \right| \leq 5 \times \Delta t\right)$$
+        For example, considering a sampling interval of $\Delta t=5$ minutes:
+        $$ \square \left(\left| \mathsf{ cgm } -  \mathsf{prev} \; \mathsf{ cgm } \right| \leq 25 \right)$$
+        \item The patient specifies a target range for glucose values. If the measured value falls outside these boundaries, the system must generate an alert within the next 5 minutes \cite{10693327}.
+        $$ \square \left(  \left( \mathsf{ cgm } > \mathsf{ high } \vee \mathsf{ cgm } < \mathsf{ low } \right) \implies \Diamond_{[0,5]} \left( \mathsf{ alarm\_out\_of\_range } \right) \right)$$
+        \item If the system predicts a value below $70$~mg/dL in the next 30 minutes, then the system must generate an imminent hypoglycemia alert in the following 5 minutes \cite{FDA_APS_2012}.
+        $$ \square \left( \left( \mathsf{cgm\_predicted} < 70\right) \implies \Diamond_{[0,5]} \left( \mathsf{alarm\_hypo}\right) \right) $$      
+    \end{speclist}
+\end{specifications}
+
+\subsubsection{Clinical accuracy specifications}
+The following specifications are verified using both STL and a simple lower one-sided confidence bound computation. The STL formula filters the events of interest, counting the total number of samples within an interval and the number of samples satisfying the STL formula. We make assumptions about the sensor accuracy using a small sample of executions produced by the simulator (in our case, the monitor analyzes only one trace), but the number of possible executions is potentially infinite. Thus, we need a sophisticated method for estimating the confidence interval when the sample size is too small. For this reason, we calculate the lower one-sided confidence bound using the Wilson Score Interval \cite{wilson}.
+\begin{equation}
+\label{wilson}
+\frac{\hat{p} + \frac{z^2}{2n} - z \sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4 n^2}}}{1 + \frac{z^2}{n}}
+\end{equation}
+where $\hat{p}$ is the point estimate (calculated as $\hat{p} = \frac{k}{n}$, where $k$ is the number of successful samples), $z = 1.645$ is the quantile of the standard normal distribution for a one-sided $95\%$ bound, and $n$ is the number of samples in the interval.\\
+$\hat{p} + \frac{z^2}{2n}$ is the centre.
+$z \sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4 n^2}}$ is the margin.
+
+\begin{specifications}{Clinical Requirements for CGM accuracy defined by the Electronic Code of Federal Regulations}
+\begin{speclist}{ECFR}
+    \item For all measurements below $70$~mg/dL, the percentage of values within $\pm15$~mg/dL of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $85\%$.
+    $$\square_{[0,0]} \left( \mathsf{cgm} < 70 \implies \left| \mathsf{cgm - bg}\right| \leq 15 \right) $$
+    \item For all measurements within $[70-180]$~mg/dL, the percentage of values within $\pm 15 \%$ of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $70\%$.
+    $$\square_{[0,0]} \left( \left(\mathsf{cgm} \geq 70 \right) \wedge \left(\mathsf{cgm} \leq 180 \right)  \implies \left| \mathsf{cgm - bg}\right| \leq 15\% \times \mathbf{bg} \right) $$
+    \item For all measurements above $180$~mg/dL, the percentage of values within $ \pm 15\%$ of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $80\%$.
+    $$\square_{[0,0]} \left( \mathsf{cgm} \geq 180  \implies \left| \mathsf{cgm - bg}\right| \leq 15\% \times \mathbf{bg} \right) $$
+    \item For all measurements below $70$~mg/dL, the percentage of values within $\pm 40$~mg/dL of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $98\%$.
+    $$\square_{[0,0]} \left( \mathsf{cgm} < 70 \implies \left| \mathsf{cgm - bg}\right| \leq 40 \right) $$
+    \item For all measurements within $[70-180]$~mg/dL, the percentage of values within $\pm 40 \%$ of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $99\%$.
+    $$\square_{[0,0]} \left( \left(\mathsf{cgm} \geq 70 \right) \wedge \left(\mathsf{cgm} \leq 180 \right)  \implies \left| \mathsf{cgm - bg}\right| \leq 40\% \times \mathbf{bg} \right) $$
+    \item For all measurements above $180$~mg/dL, the percentage of values within $ \pm 40\%$ of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $99\%$.
+    $$\square_{[0,0]} \left( \mathsf{cgm} \geq 180  \implies \left| \mathsf{cgm - bg}\right| \leq 40\% \times \mathbf{bg} \right) $$
+    \item Throughout the measurement interval of the device, the percentage of CGM measurements within $\pm 20\%$of the corresponding blood glucose value must be calculated, and the lower one-sided $95\%$ confidence bound must exceed $87\%$.
+    $$\square_{[0,0]} \left( \left(\mathsf{cgm} \geq 40 \right) \wedge \left(\mathsf{cgm} \leq 400 \right)  \implies \left| \mathsf{cgm - bg}\right| \leq 20\% \times \mathbf{bg} \right) $$
+    \item When CGM measurements are below $70$~mg/dL, the corresponding blood glucose value shall not exceed $180$~mg/dL.
+    $$\square \left( \mathsf{cgm} < 70 \implies \neg \left( \mathsf{bg}>180\right)\right) $$
+    \item When CGM measurements are above $180$~mg/dL, the corresponding blood glucose value shall not fall below $70$~mg/dL.
+    $$\square \left( \mathsf{cgm} > 180 \implies \neg \left( \mathsf{bg}<70\right)\right) $$
+    \item There shall not be more than 1 percent of CGM measurements that indicate a positive RoC greater than $1$~mg/dL/min when the corresponding true negative RoC is less than $-2$~mg/dL/min.
+    $$ \square_{[0,0]} \left( \mathsf{roc} > 1.0 \implies \neg \left( \mathsf{real\_roc} < -2.0 \right) \right) $$
+    \item There shall not be more than 1 percent of CGM measurements that indicate a negative RoC less than $-1$~mg/dL/min when the corresponding true positive RoC is greater than $2$~mg/dL/min.
+    $$ \square_{[0,0]} \left( \mathsf{roc} < -1.0 \implies \neg \left( \mathsf{real\_roc} > 2.0 \right) \right) $$
+\end{speclist}    
+\end{specifications}
+
+\subsubsection{Insulin pump specifications}
+On the other hand, the insulin pump specifications rely heavily on the implementation of the control algorithm. For instance, not all controllers implement the Low Glucose Suspend (LGS) mechanism. Throughout this work, it has become evident that a thorough understanding of this algorithm is important for verifying the expected behaviour of the system. Consequently, the following specifications cannot be generalized to all APS architectures, which represents a recognised limitation of this work.
+
+\begin{specifications}{Insulin pump}
+    \begin{speclist}{I\_P}
+        \item The insulin pump must administer insulin at each sample time interval, except when the predicted CGM is less than $85$~mg/dL whilst simultaneously LGS is active. \cite{pinsker2017predictive}. 
+        $$\square \left( \left( \mathsf{cgm\_predicted} > 85 \wedge \neg \mathsf{lgs\_active} \right) \implies \mathsf{insulin} > 0\right)$$
+        \item If the CGM in the next 30 minutes is predicted to fall below $85$~mg/dL, insulin delivery should be suspended, initiating the LGS mode.
+        $$\square \left( \mathsf{cgm\_predicted} <85 \implies \Diamond_{[0, \Delta t]} \mathsf{lgs\_active}\right) $$
+        
+        \item Once the 2 hours have elapsed, or if the current and predicted values are greater than $85$ and $105$~mg/dL, respectively, insulin infusion can be resumed. 
+        \[
+        \square ( \left( \mathbf{H}_{[0,120]} \left(\mathsf{lgs\_active}\right) \vee ( \neg \mathsf{lgs\_active} \mathbf{S}_{[0,120]}(\mathsf{cgm} \ge 85 \wedge \mathsf{cgm\_predicted} \ge 105 \right))
+        \] 
+        \[
+        \implies \Diamond_{[0,\Delta t]} \mathsf{insulin} > 0
+        \]
+        \item When LGS is active and no meal was registered in the previous $\Delta t$ minutes, no insulin amount shall be administered. This allows insulin to be infused during LGS mode only if a meal has been registered. We check the previous \texttt{cho} value as a result of the one-step delay characteristic of the simulator.
+        $$\square \left( \mathsf{lgs\_active} \; \wedge\; \mathbf{H}_{[0,\Delta t]}\mathsf{cho} == 0 \implies \mathsf{insulin} == 0 \right)$$
+        \item The system should deactivate LGS mode within the next two hours.
+        $$\square (\mathsf{lgs\_active} \implies \Diamond_{[0,120]} \neg \mathsf{lgs\_active})$$
+        \item LGS can be deactivated before the timer expires. In this case, insulin infusion can resume only if LGS is active and the current glucose has reached $85$~mg/dL, and it is predicted to reach $105$~mg/dL in the next 30 minutes.
+        \[\square ( \left( \mathsf{lgs\_active} \wedge \mathsf{cgm} \ge 85\wedge \mathsf{cgm\_predicted} \ge 105\right) \]
+        \[\implies \Diamond_{[0,\Delta t]} \left(\neg \mathsf{lgs\_active} \wedge \mathsf{insulin} > 0 \right) )\]
+        \item Correct basal rate infusion must be guaranteed. For each sample time, if no meal is in progress and the predicted CGM is greater than $85$~mg/dL, the insulin pump must administer an amount of insulin equal to the basal insulin calculated by Equation \ref{basal}.
+        $$
+        \square \left(  \left(  \mathsf{cgm\_predicted}> 85 \wedge \mathsf{cho} == 0\right) 
+        \implies \Diamond_{[0,\Delta t]} \mathsf{insulin} == \mathsf{basal} \right)$$
+        \item If the patient reports a meal by inputting the carbohydrate intake, then a bolus shall be administered, calculated by Equation \ref{bolus}, and the total insulin rate is $\mathsf{basal + bolus}$. 
+        $$\square \left (\left( \mathsf{cho}>0 \right) \implies \Diamond_{[0,\Delta t]} (\mathsf{insulin} == \mathsf{basal + bolus}) \right)$$
+    \end{speclist}
+\end{specifications}
+
+
+\printbibliography[title={References}]
+\end{document}
+
