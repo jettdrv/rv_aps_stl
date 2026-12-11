@@ -1,9 +1,12 @@
-# Runtime Verification di un APS - Artifical Pancreas System
+# Runtime Verification of an Artificial Pancreas System (APS)
 
-## Struttura:
-- 'spec.pdf': contiene tutte le informazioni utili sulle scelte implementative e le specifiche in STL
-- 'data/': file csv generati da Simglucose
-- 'results/': risultati del monitor
-- 'controller/': controller personalizzato basato sulla predizione
-- 'monitor/': continene gli script per la generazione degli eventi a partire da un file csv e il monitor
-- 'grafici/': grafici della robustezza delle specifiche di accuratezza creati durante l'esecuzione del monitor  
+Runtime verification of hybrid closed-loop Artificial Pancreas Systems using Signal Temporal Logic (STL) with RTAMT and SimGlucose.
+
+## Repository Structure
+- `/controller`: custom controller and Low Glucose Suspend (LGS) extensions for SimGlucose.
+- `/monitor`: trace generation, event generation, STL monitoring, and eCFR / 95% Wilson lower confidence bound analysis scripts.
+- `/experiments`: experiments runs across the virtual patient cohorts.
+- `/docs`:formal STL specification definitions and thresholds.
+
+## License
+This project is released under the MIT License (see `LICENCE`).
